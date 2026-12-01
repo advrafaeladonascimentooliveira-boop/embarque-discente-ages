@@ -1,0 +1,3 @@
+PORTAL EMBARQUE DISCENTE 2027.1
+Extraia todo o ZIP para uma pasta e abra index.html no navegador. Mantenha data.js e assets na mesma pasta. Não precisa de instalação ou internet. Para publicar, envie a pasta completa a uma hospedagem de sites estáticos.
+O portal inclui as prévias disponíveis, textos extraídos dos slides e originais para download. Não é um renderizador integral de PowerPoint. A pasta Artes padrão não estava no ZIP original: havia um relatório de falha de exportação do OneDrive. Ciência da Computação foi agrupada em TIC, embora estivesse dentro da pasta de Enfermagem CAL no original. Os textos não foram revisados nem corrigidos. Para atualizar materiais, é necessário atualizar data.js e assets.
