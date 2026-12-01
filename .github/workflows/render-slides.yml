@@ -1,0 +1,40 @@
+name: Renderizar apresentações
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'assets/*.pptx'
+      - '.github/workflows/render-slides.yml'
+permissions:
+  contents: write
+concurrency:
+  group: render-slides
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar renderizador
+        run: sudo apt-get update && sudo apt-get install -y libreoffice-impress poppler-utils fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea
+      - name: Gerar imagens dos slides
+        shell: bash
+        run: |
+          mkdir -p previews /tmp/ages-pdf
+          for file in assets/*.pptx; do
+            [ -f "$file" ] || continue
+            id=$(basename "$file" .pptx)
+            mkdir -p "previews/$id"
+            if libreoffice -env:UserInstallation=file:///tmp/ages-lo --headless --convert-to pdf --outdir /tmp/ages-pdf "$file" && [ -s "/tmp/ages-pdf/$id.pdf" ]; then
+              pdftoppm -jpeg -jpegopt quality=92 -scale-to 1920 "/tmp/ages-pdf/$id.pdf" "previews/$id/slide" || true
+              python3 -c 'import json,sys,pathlib; p=pathlib.Path(sys.argv[1]); f=sorted(p.glob("slide-*.jpg"),key=lambda x:int(x.stem.split("-")[-1])); (p/"slides.json").write_text(json.dumps([x.name for x in f]))' "previews/$id"
+            fi
+          done
+      - name: Publicar imagens
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add previews
+          git diff --cached --quiet || git commit -m "Gerar prévias de alta resolução"
+          git push
